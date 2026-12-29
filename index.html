@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- The page Kite's login returns to (the app's "Redirect URL").  It hands the one-time request token to the login bot's own chat as /start <token>.  Served by GitHub Pages; no secret is here,
+     nothing is stored or sent anywhere else, and the token is useless without the API secret that stays on the server.  See kgf/telegram_login.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Back to Telegram</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f5f6f8; color: #17202a; }
+  main { max-width: 22rem; padding: 2rem 1.25rem; text-align: center; }
+  h1 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  a { color: inherit; }
+  .btn { display: block; margin: 1.25rem 0; padding: .95rem 1rem; border-radius: .6rem; background: #1d6fd6; color: #fff; text-decoration: none; font-weight: 600; }
+  .small { font-size: .85rem; opacity: .75; }
+  [hidden] { display: none !important; }
+  @media (prefers-color-scheme: dark) { body { background: #14181d; color: #e7ebf0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Back to Telegram</h1>
+  <p id="text">This page takes a login back to Telegram. Start from the bot's login link.</p>
+  <a id="go" class="btn" hidden>Open Telegram</a>
+  <p id="note" class="small" hidden>Telegram did not open? <a id="web">Use the web link</a>, or copy this page's full address and send it to the bot.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var BOT = "DeokarrAlphaBot";
+  var q = new URLSearchParams(window.location.search);
+  var token = q.get("request_token") || "";
+  var status = q.get("status") || "success";
+  function el(id) { return document.getElementById(id); }
+
+  if (!token && !q.get("status")) { return; }                       // opened without a login: keep the plain text
+  if (status !== "success" || !/^[A-Za-z0-9]{16,64}$/.test(token)) {
+    el("title").textContent = "Login did not finish";
+    el("text").textContent = "Go back to Telegram, send /login to the bot and try again.";
+    return;
+  }
+  var app = "tg://resolve?domain=" + BOT + "&start=" + token;
+  el("title").textContent = "One more step";
+  el("text").textContent = "Open Telegram and tap Start.";
+  el("go").href = app;
+  el("go").hidden = false;
+  el("web").href = "https://t.me/" + BOT + "?start=" + token;
+  el("note").hidden = false;
+  window.location.href = app;                                       // opens Telegram by itself where the browser allows it
+}());
+</script>
+</body>
+</html>
